@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination Seating Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group-wide {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .label-hint {
+            font-weight: 400;
+            color: #999;
+            font-size: 0.85em;
+            font-style: italic;
+        }
+
+        input, textarea {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .items-list {
+            margin-top: 20px;
+        }
+
+        .item-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .item-details {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .tc-highlight {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .result-section {
+            margin-top: 40px;
+            display: none;
+        }
+
+        .hall-result {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 2px solid #667eea;
+        }
+
+        .hall-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .hall-title {
+            font-size: 1.4em;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .hall-stats {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .seating-grid {
+            overflow-x: auto;
+        }
+
+        .seating-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .seating-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .seating-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+            vertical-align: middle;
+            min-width: 120px;
+        }
+
+        .student-info {
+            background: #e7f3ff;
+            padding: 8px;
+            border-radius: 6px;
+            margin: 4px 0;
+            border-left: 3px solid #667eea;
+        }
+
+        .roll-no {
+            font-weight: 700;
+            color: #333;
+            font-size: 1em;
+        }
+
+        .class-name {
+            color: #666;
+            font-size: 0.85em;
+            font-style: italic;
+        }
+
+        .empty-seat {
+            color: #999;
+            font-style: italic;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #f5c6cb;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #c3e6cb;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .info-box-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .info-box-content {
+            color: #555;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Examination Seating Planner</h1>
+        <p class="subtitle">Intelligent seating arrangement with row-wise class distribution</p>
+
+        <!-- Classes Section -->
+        <div class="input-section">
+            <div class="section-title">📚 Classes</div>
+            
+            <div class="info-box">
+                <div class="info-box-title">💡 About TC (Transfer/Left Students)</div>
+                <div class="info-box-content">
+                    TC stands for Transfer Certificate - students who left or transferred. 
+                    Enter their roll numbers separated by commas (e.g., 5, 32, 107). 
+                    These students will be excluded from seating arrangement.
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Class Name</label>
+                    <input type="text" id="className" placeholder="e.g., CSE-A">
+                </div>
+                <div class="form-group">
+                    <label>Starting Roll No</label>
+                    <input type="number" id="startRoll" placeholder="e.g., 101">
+                </div>
+                <div class="form-group">
+                    <label>Ending Roll No</label>
+                    <input type="number" id="endRoll" placeholder="e.g., 150">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group form-group-wide">
+                    <label>
+                        TC Students (Transfer/Left) 
+                        <span class="label-hint">- Roll numbers separated by commas</span>
+                    </label>
+                    <textarea id="tcStudents" placeholder="e.g., 5, 32, 107, 145 (leave empty if none)"></textarea>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="addClass()">➕ Add Class</button>
+            
+            <div class="items-list" id="classList"></div>
+        </div>
+
+        <!-- Halls Section -->
+        <div class="input-section">
+            <div class="section-title">🏛️ Examination Halls</div>
+            
+            <div class="info-box">
+                <div class="info-box-title">🎯 Row-wise Distribution</div>
+                <div class="info-box-content">
+                    The system ensures that <strong>no two students from the same class sit in the same row</strong>, 
+                    providing maximum distribution and minimizing cheating opportunities.
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Hall Name</label>
+                    <input type="text" id="hallName" placeholder="e.g., Hall-1">
+                </div>
+                <div class="form-group">
+                    <label>Rows</label>
+                    <input type="number" id="hallRows" placeholder="e.g., 5">
+                </div>
+                <div class="form-group">
+                    <label>Columns</label>
+                    <input type="number" id="hallColumns" placeholder="e.g., 6">
+                </div>
+                <div class="form-group">
+                    <label>Students per Desk</label>
+                    <input type="number" id="studentsPerDesk" placeholder="e.g., 2">
+                </div>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <strong>Calculated Capacity: </strong>
+                <span id="calculatedCapacity" style="color: #667eea; font-size: 1.2em;">0</span>
+            </div>
+            <button class="btn btn-primary" onclick="addHall()">➕ Add Hall</button>
+            
+            <div class="items-list" id="hallList"></div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="generateSeating()">🎯 Generate Seating Arrangement</button>
+            <button class="btn btn-secondary" onclick="resetAll()">🔄 Reset All</button>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Generating optimal seating arrangement...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div class="result-section" id="resultSection">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 30px;">📊 Seating Arrangement Results</h2>
+            
+            <div class="summary-box" id="summaryBox"></div>
+            
+            <div id="hallResults"></div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="downloadPDF()">📥 Download PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let classes = [];
+        let halls = [];
+        let currentArrangement = null;
+
+        // Update calculated capacity
+        document.getElementById('hallRows').addEventListener('input', updateCapacity);
+        document.getElementById('hallColumns').addEventListener('input', updateCapacity);
+        document.getElementById('studentsPerDesk').addEventListener('input', updateCapacity);
+
+        function updateCapacity() {
+            const rows = parseInt(document.getElementById('hallRows').value) || 0;
+            const cols = parseInt(document.getElementById('hallColumns').value) || 0;
+            const studentsPerDesk = parseInt(document.getElementById('studentsPerDesk').value) || 0;
+            const capacity = rows * cols * studentsPerDesk;
+            document.getElementById('calculatedCapacity').textContent = capacity;
+        }
+
+        function addClass() {
+            const name = document.getElementById('className').value.trim();
+            const startRoll = document.getElementById('startRoll').value;
+            const endRoll = document.getElementById('endRoll').value;
+            const tcStudents = document.getElementById('tcStudents').value.trim();
+
+            if (!name || !startRoll || !endRoll) {
+                showError('Please fill all required class fields');
+                return;
+            }
+
+            if (parseInt(endRoll) < parseInt(startRoll)) {
+                showError('Ending roll number must be greater than starting roll number');
+                return;
+            }
+
+            // Calculate actual student count
+            const totalRange = parseInt(endRoll) - parseInt(startRoll) + 1;
+            let tcCount = 0;
+            if (tcStudents) {
+                const tcList = tcStudents.split(',').map(x => x.trim()).filter(x => x);
+                tcCount = tcList.length;
+            }
+            const actualCount = totalRange - tcCount;
+
+            classes.push({
+                name: name,
+                start_roll: startRoll,
+                end_roll: endRoll,
+                tc: tcStudents,
+                actual_count: actualCount
+            });
+
+            document.getElementById('className').value = '';
+            document.getElementById('startRoll').value = '';
+            document.getElementById('endRoll').value = '';
+            document.getElementById('tcStudents').value = '';
+
+            renderClasses();
+            showSuccess('Class added successfully!');
+        }
+
+        function addHall() {
+            const name = document.getElementById('hallName').value.trim();
+            const rows = document.getElementById('hallRows').value;
+            const columns = document.getElementById('hallColumns').value;
+            const studentsPerDesk = document.getElementById('studentsPerDesk').value;
+
+            if (!name || !rows || !columns || !studentsPerDesk) {
+                showError('Please fill all hall fields');
+                return;
+            }
+
+            const capacity = parseInt(rows) * parseInt(columns) * parseInt(studentsPerDesk);
+
+            halls.push({
+                name: name,
+                rows: rows,
+                columns: columns,
+                students_per_desk: studentsPerDesk,
+                capacity: capacity
+            });
+
+            document.getElementById('hallName').value = '';
+            document.getElementById('hallRows').value = '';
+            document.getElementById('hallColumns').value = '';
+            document.getElementById('studentsPerDesk').value = '';
+            document.getElementById('calculatedCapacity').textContent = '0';
+
+            renderHalls();
+            showSuccess('Hall added successfully!');
+        }
+
+        function renderClasses() {
+            const classList = document.getElementById('classList');
+            classList.innerHTML = classes.map((cls, index) => {
+                const tcDisplay = cls.tc ? 
+                    `<span class="tc-highlight">TC: ${cls.tc}</span>` : 
+                    '<span style="color: #28a745;">No TC students</span>';
+                
+                return `
+                    <div class="item-card">
+                        <div class="item-info">
+                            <div class="item-name">${cls.name}</div>
+                            <div class="item-details">
+                                Roll: ${cls.start_roll} - ${cls.end_roll} | 
+                                Actual Students: <strong>${cls.actual_count}</strong> | 
+                                ${tcDisplay}
+                            </div>
+                        </div>
+                        <button class="btn-delete" onclick="deleteClass(${index})">Delete</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHalls() {
+            const hallList = document.getElementById('hallList');
+            hallList.innerHTML = halls.map((hall, index) => `
+                <div class="item-card">
+                    <div class="item-info">
+                        <div class="item-name">${hall.name}</div>
+                        <div class="item-details">
+                            ${hall.rows} rows × ${hall.columns} columns × ${hall.students_per_desk} students/desk = ${hall.capacity} capacity
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteHall(${index})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteClass(index) {
+            classes.splice(index, 1);
+            renderClasses();
+        }
+
+        function deleteHall(index) {
+            halls.splice(index, 1);
+            renderHalls();
+        }
+
+        async function generateSeating() {
+            if (classes.length === 0) {
+                showError('Please add at least one class');
+                return;
+            }
+
+            if (halls.length === 0) {
+                showError('Please add at least one hall');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+            hideMessages();
+
+            try {
+                const response = await fetch('/generate_seating', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        classes: classes,
+                        halls: halls
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                currentArrangement = data;
+                displayResults(data);
+                showSuccess('Seating arrangement generated successfully!');
+
+            } catch (error) {
+                showError('Failed to generate seating arrangement: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            const summary = data.summary;
+            
+            // Display summary
+            document.getElementById('summaryBox').innerHTML = `
+                <div class="summary-item">
+                    <div class="summary-value">${summary.total_students}</div>
+                    <div class="summary-label">Total Students</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value">${summary.total_capacity}</div>
+                    <div class="summary-label">Total Capacity</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value">${summary.halls_used}</div>
+                    <div class="summary-label">Halls Used</div>
+                </div>
+            `;
+
+            // Display hall results
+            const hallResults = document.getElementById('hallResults');
+            hallResults.innerHTML = data.halls.map(hall => {
+                let tableHTML = '<table class="seating-table">';
+                
+                // Header
+                tableHTML += '<thead><tr><th>Row/Col</th>';
+                for (let c = 0; c < hall.columns; c++) {
+                    tableHTML += `<th>Column ${c + 1}</th>`;
+                }
+                tableHTML += '</tr></thead><tbody>';
+
+                // Rows
+                for (let r = 0; r < hall.rows; r++) {
+                    tableHTML += `<tr><td><strong>Row ${r + 1}</strong></td>`;
+                    for (let c = 0; c < hall.columns; c++) {
+                        const desk = hall.seating[r][c];
+                        tableHTML += '<td>';
+                        
+                        desk.forEach(student => {
+                            if (student) {
+                                tableHTML += `
+                                    <div class="student-info">
+                                        <div class="roll-no">${student.roll_no}</div>
+                                        <div class="class-name">${student.class}</div>
+                                    </div>
+                                `;
+                            } else {
+                                tableHTML += '<div class="empty-seat">Empty</div>';
+                            }
+                        });
+                        
+                        tableHTML += '</td>';
+                    }
+                    tableHTML += '</tr>';
+                }
+
+                tableHTML += '</tbody></table>';
+
+                return `
+                    <div class="hall-result">
+                        <div class="hall-header">
+                            <div class="hall-title">${hall.name}</div>
+                            <div class="hall-stats">
+                                Capacity: ${hall.capacity} | Occupied: ${hall.occupied}
+                            </div>
+                        </div>
+                        <div class="seating-grid">
+                            ${tableHTML}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('resultSection').style.display = 'block';
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function downloadPDF() {
+            if (!currentArrangement) {
+                showError('No arrangement to download');
+                return;
+            }
+
+            try {
+                const response = await fetch('/download_pdf', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        arrangement: currentArrangement
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to generate PDF');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'seating_arrangement.pdf';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                showSuccess('PDF downloaded successfully!');
+
+            } catch (error) {
+                showError('Failed to download PDF: ' + error.message);
+            }
+        }
+
+        function resetAll() {
+            if (confirm('Are you sure you want to reset everything?')) {
+                classes = [];
+                halls = [];
+                currentArrangement = null;
+                renderClasses();
+                renderHalls();
+                document.getElementById('resultSection').style.display = 'none';
+                hideMessages();
+                showSuccess('All data has been reset');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
